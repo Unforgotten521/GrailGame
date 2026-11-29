@@ -2,6 +2,7 @@ extends Control
 ## Визуальное представление карты. Генерация и переходы остаются в map.gd.
 
 signal node_pressed(index: int)
+signal room_choice_pressed(choice_id: String)
 
 const BG := Color("#10151b")
 const GOLD := Color("#d8b46a")
@@ -12,6 +13,8 @@ var map_nodes: Array[Dictionary] = []
 var connections: Array[Dictionary] = []
 var current_node := -1
 var buttons: Array[Button] = []
+var gold_label: Label
+var room_overlay: ColorRect
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -119,6 +122,9 @@ func _build_chrome() -> void:
     var chapter := _label("ГЛАВА I", 14, GOLD)
     chapter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     header_row.add_child(chapter)
+    gold_label = _label("◈ %d ЗОЛОТА" % GameData.gold, 15, GOLD)
+    gold_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    header_row.add_child(gold_label)
 
     var legend := PanelContainer.new()
     legend.name = "ChromeLegend"
@@ -232,3 +238,70 @@ func _name_for(kind: String) -> String:
         "event": return "Событие"
         "boss": return "Босс"
     return "Точка"
+
+
+func update_gold(amount: int) -> void:
+    if is_instance_valid(gold_label):
+        gold_label.text = "◈ %d ЗОЛОТА" % amount
+
+
+func show_room_panel(title_text: String, description_text: String, options: Array) -> void:
+    close_room_panel()
+
+    room_overlay = ColorRect.new()
+    room_overlay.name = "RoomOverlay"
+    room_overlay.color = Color(0.02, 0.03, 0.04, 0.78)
+    room_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    room_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    room_overlay.z_index = 100
+    add_child(room_overlay)
+
+    var panel := PanelContainer.new()
+    panel.anchor_left = 0.5
+    panel.anchor_top = 0.5
+    panel.anchor_right = 0.5
+    panel.anchor_bottom = 0.5
+    panel.offset_left = -290
+    panel.offset_top = -190
+    panel.offset_right = 290
+    panel.offset_bottom = 190
+    panel.add_theme_stylebox_override("panel", _panel_style(Color("#1b242d"), Color("#d8b46a"), 18))
+    room_overlay.add_child(panel)
+
+    var content := VBoxContainer.new()
+    content.alignment = BoxContainer.ALIGNMENT_CENTER
+    content.add_theme_constant_override("separation", 16)
+    panel.add_child(content)
+
+    var heading := _label(title_text, 24, GOLD)
+    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    content.add_child(heading)
+
+    var description := _label(description_text, 16, Color("#e1e5e8"))
+    description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    description.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    description.custom_minimum_size = Vector2(500, 90)
+    content.add_child(description)
+
+    for option in options:
+        var option_button := Button.new()
+        option_button.text = str(option.get("text", "Продолжить"))
+        option_button.custom_minimum_size = Vector2(480, 46)
+        option_button.add_theme_font_size_override("font_size", 16)
+        option_button.add_theme_color_override("font_color", Color("#171b20"))
+        option_button.add_theme_stylebox_override("normal", _panel_style(GOLD, GOLD, 9))
+        option_button.add_theme_stylebox_override("hover", _panel_style(Color("#edca82"), Color("#edca82"), 9))
+        option_button.pressed.connect(_on_room_option_pressed.bind(str(option.get("id", "continue"))))
+        content.add_child(option_button)
+
+
+func _on_room_option_pressed(choice_id: String) -> void:
+    room_choice_pressed.emit(choice_id)
+
+
+func close_room_panel() -> void:
+    if is_instance_valid(room_overlay):
+        room_overlay.queue_free()
+    room_overlay = null

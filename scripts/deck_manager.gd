@@ -59,6 +59,11 @@ func create_starting_deck() -> void:
     _add_cards_to_deck("strike", 4)
     _add_cards_to_deck("heavy_strike", 4)
     _add_cards_to_deck("defend", 4)
+
+    # Карты, полученные в комнатах событий, становятся частью колоды.
+    for card_id in GameData.bonus_cards:
+        _add_cards_to_deck(card_id, 1)
+
     deck.shuffle()
     deck_changed.emit()
 

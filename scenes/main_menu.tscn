@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dqcgn7y3j5gy4" path="res://scenes/main_menu.gd" id="1"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=727502734]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -68,8 +68,9 @@ func _setup_combat() -> void:
 
     # Игрок
     player_stats = CombatStats.new()
-    player_stats.max_hp = 50
+    player_stats.max_hp = GameData.max_hp
     add_child(player_stats)
+    player_stats.current_hp = clampi(GameData.player_hp, 1, player_stats.max_hp)
 
     # Определяем ID врага по точке карты
     var enemy_id := _get_encounter_id()
@@ -165,6 +166,7 @@ func _connect_signals() -> void:
     deck_manager.energy_changed.connect(ui.update_energy)
 
     player_stats.hp_changed.connect(ui.update_player_hp)
+    player_stats.hp_changed.connect(_on_player_hp_changed)
     player_stats.block_changed.connect(
         func(_b):
             ui.update_player_hp(
@@ -187,6 +189,11 @@ func _connect_signals() -> void:
 
     enemy.intention_changed.connect(ui.update_intention)
 
+
+
+
+func _on_player_hp_changed(current: int, _maximum: int) -> void:
+    GameData.player_hp = current
 
 # =========================================
 # Завершение хода игрока

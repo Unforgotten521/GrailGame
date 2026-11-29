@@ -130,6 +130,7 @@ func _build_menu() -> void:
     add_child(footer)
 
 func _on_new_game_pressed() -> void:
+    GameData.reset_run()
     get_tree().change_scene_to_file("res://scenes/map.tscn")
 
 func _on_exit_pressed() -> void:
